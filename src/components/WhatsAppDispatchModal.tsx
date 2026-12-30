@@ -114,10 +114,15 @@ https://www.google.com/maps/dir/?api=1&destination=${hospital.coordinates.lat},$
     }, 1200);
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(currentMessage);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    setCopied(false);
+    try {
+      await navigator.clipboard.writeText(currentMessage);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.alert("Could not copy the message. Select the text and copy it manually.");
+    }
   };
 
   return (
