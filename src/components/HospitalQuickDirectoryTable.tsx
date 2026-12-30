@@ -27,6 +27,7 @@ export const HospitalQuickDirectoryTable: React.FC<HospitalQuickDirectoryTablePr
   const [searchTerm, setSearchTerm] = useState<string>('');
 
   const filteredHospitals = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
     return hospitals.filter((item) => {
       const h = item.hospital;
       const matchesType =
@@ -37,11 +38,11 @@ export const HospitalQuickDirectoryTable: React.FC<HospitalQuickDirectoryTablePr
         (filterType === 'Nursing_Home' && h.hospital_type === 'Nursing_Home');
 
       const matchesSearch =
-        searchTerm === '' ||
-        h.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        h.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        h.pincode.includes(searchTerm) ||
-        (h.key_specialties && h.key_specialties.some((s) => s.toLowerCase().includes(searchTerm.toLowerCase())));
+        query === '' ||
+        h.name.toLowerCase().includes(query) ||
+        h.address.toLowerCase().includes(query) ||
+        h.pincode.includes(query) ||
+        (h.key_specialties && h.key_specialties.some((s) => s.toLowerCase().includes(query)));
 
       return matchesType && matchesSearch;
     });
@@ -68,7 +69,8 @@ export const HospitalQuickDirectoryTable: React.FC<HospitalQuickDirectoryTablePr
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
-              type="text"
+              type="search"
+              aria-label="Search the hospital directory"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search hospital, specialty, pincode..."
@@ -77,15 +79,18 @@ export const HospitalQuickDirectoryTable: React.FC<HospitalQuickDirectoryTablePr
           </div>
 
           {/* Type Filter Buttons */}
-          <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-bold border border-slate-200">
+          <div className="flex flex-wrap bg-slate-100 p-1 rounded-xl text-xs font-bold border border-slate-200">
             {[
               { id: 'ALL', label: 'All' },
               { id: 'Government', label: 'Govt Apex' },
               { id: 'Trust', label: 'Trust' },
               { id: 'Corporate', label: 'Corporate' },
+              { id: 'Nursing_Home', label: 'Nursing homes' },
             ].map((btn) => (
               <button
                 key={btn.id}
+                type="button"
+                aria-pressed={filterType === btn.id}
                 onClick={() => setFilterType(btn.id)}
                 className={`px-2.5 py-1 rounded-lg transition-all ${
                   filterType === btn.id
