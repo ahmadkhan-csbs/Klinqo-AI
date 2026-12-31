@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
+import { copyText } from '@/utils/clipboard';
 import { useKlinqo } from '@/context/KlinqoContext';
 import {
   ShieldCheck,
@@ -394,7 +395,7 @@ export const AiTriageStudio: React.FC = () => {
   };
 
   // Copy JSON logic
-  const handleCopyJson = () => {
+  const handleCopyJson = async () => {
     const jsonString = JSON.stringify(
       {
         detected_condition: activeSample.detected_condition,
@@ -411,7 +412,8 @@ export const AiTriageStudio: React.FC = () => {
       null,
       2
     );
-    navigator.clipboard.writeText(jsonString);
+    setCopiedJson(false);
+    if (!await copyText(jsonString)) return;
     setCopiedJson(true);
     setTimeout(() => setCopiedJson(false), 2000);
   };
@@ -837,6 +839,7 @@ export const AiTriageStudio: React.FC = () => {
                 </span>
                 <button
                   onClick={handleCopyJson}
+                  aria-live="polite"
                   className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors"
                 >
                   {copiedJson ? (

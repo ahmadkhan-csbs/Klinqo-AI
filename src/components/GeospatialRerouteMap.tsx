@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { copyText } from '@/utils/clipboard';
 import { useKlinqo } from '@/context/KlinqoContext';
 import { HospitalWithScore, EquipmentCode } from '@/types/medical';
 import { formatINR } from '@/utils/scoringEngine';
@@ -1056,11 +1057,11 @@ export const GeospatialRerouteMap: React.FC = () => {
                         </button>
 
                         <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(
+                          onClick={async () => {
+                            const copied = await copyText(
                               `Klinqo Triage Token: ${generatedToken} for ${bookingName} at ${selectedModalHospital.name}`
                             );
-                            alert('Token copied to clipboard!');
+                            if (copied) alert('Token copied to clipboard!');
                           }}
                           className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl border border-slate-600"
                         >
